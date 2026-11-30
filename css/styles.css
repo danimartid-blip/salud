@@ -817,3 +817,46 @@ body.viendo-otra .hero { background: linear-gradient(135deg, #2f4f8f 0%, #0079c8
 .seg-wrap.al-inicio::before, .seg-wrap.al-final::after { opacity: 0; }
 .buscar + .seg-wrap { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .seg-pulgar { transition: none; } }
+
+/* ---------- Inicio: tarjeta de peso con las medidas de la pesa ---------- */
+.kpis.con-medidas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kpi-peso { grid-column: 1 / -1; padding: 12px 14px; }
+.kpi-meds { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px 10px; margin-top: 8px; padding-top: 9px; border-top: 1px solid var(--borde); }
+.kpi-med { display: grid; gap: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi-med small { font-size: 11.5px; color: var(--tinta-2); }
+.kpi-med b { font-size: 14px; font-weight: 700; }
+.kpi-dif { font-size: 12px; font-weight: 700; color: var(--tinta-3); }
+.kpi-dif.ok { color: var(--ok); }
+.kpi-dif.mal { color: var(--alerta); }
+#tuCuerpo { scroll-margin-top: 76px; }
+.ent-cuerpo .ent-dato { align-content: start; }
+.ent-cuerpo { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
+.med-imc { border: 0; background: transparent; font: inherit; font-weight: 600; color: var(--azul); cursor: pointer; width: 100%; padding: 12px 0 2px; text-align: center; }
+.med-hist { list-style: none; margin: 0; padding: 0; }
+.med-hist li { padding: 10px 0; border-top: 1px solid var(--borde); overflow-wrap: anywhere; }
+.med-hist li:first-child { border-top: 0; padding-top: 0; }
+.med-hist li > div { display: flex; justify-content: space-between; gap: 10px; }
+.med-hist p { margin: 2px 0 0; font-size: 13px; color: var(--tinta-2); }
+.med-hist small { font-size: 12px; color: var(--tinta-3); }
+
+/* ---------- Nutrición > Lista del súper ---------- */
+.super-item { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--borde); padding-top: 8px; }
+.super-item:first-child { border-top: 0; padding-top: 0; }
+.super-item .desp-nombre { overflow-wrap: anywhere; }
+button.super-nombre { border: 0; background: transparent; padding: 6px 0; font: inherit; font-size: 14px; color: inherit; text-align: left; cursor: pointer; }
+.super-check { flex: none; display: grid; place-items: center; }
+.super-item.listo .super-check { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 13px; font-weight: 700; }
+.super-item.listo strong { color: var(--tinta-3); text-decoration: line-through; font-weight: 500; }
+.super-x { flex: none; width: 36px; height: 36px; border: 0; background: transparent; color: var(--tinta-3); font-size: 20px; cursor: pointer; }
+.super-sug { border-left: 5px solid var(--celeste); display: grid; gap: 8px; }
+.super-sug ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 300px; overflow-y: auto; }
+.super-sug li { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+.super-sug li > span { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.super-sug small { font-size: 12px; color: var(--tinta-3); }
+.super-si { border: 0; border-radius: 999px; padding: 8px 12px; background: var(--celeste-suave); color: var(--azul); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.super-cab { display: flex; align-items: center; justify-content: space-between; }
+.super-res { display: grid; gap: 4px; }
+.super-res button { display: grid; gap: 1px; text-align: left; border: 1px solid var(--borde); border-radius: 12px; background: var(--card); padding: 8px 12px; font: inherit; font-size: 14px; color: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.super-res small { font-size: 12px; color: var(--tinta-3); }
+.super-uni { align-self: center; font-weight: 600; color: var(--tinta-2); }
+.super-solo { border: 0; background: transparent; color: var(--azul); font: inherit; font-weight: 600; padding: 10px; cursor: pointer; }

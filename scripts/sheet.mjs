@@ -58,6 +58,11 @@ export const ESQUEMA = {
   // nota como "Vence DD-MM-AAAA". La app cambia cantidad y actualizado buscando la fila
   // por id, y deja la fila en blanco cuando se agota: nunca reescribirla entera.
   Despensa: ["id", "alimento", "cantidad", "unidad", "lugar", "grupo", "actualizado", "nota"],
+  // Lista del súper (sub-pestaña de Nutrición). La escriben la app y la skill: solo
+  // agregar filas o actualizar celdas buscando por id; nunca reescribirla entera.
+  // id: "cp" + código. lugar: Lácteos | Carnes | Frutas y verduras | Abarrotes | Congelados.
+  // estado: Pendiente | Comprado. agregado y comprado: AAAA-MM-DD.
+  Compras: ["id", "item", "cantidad", "unidad", "lugar", "grupo", "estado", "agregado", "comprado", "nota"],
   // Entreno (sub-pestaña de Metas). Rutina la mantiene la skill; Entrenos y Medidas
   // las escriben la app (solo agrega filas) y la skill. dia = A, B…; reps = "12,10,10".
   Rutina: ["dia", "orden", "ejercicio", "series", "reps", "peso_kg", "descanso", "como", "cuidado", "activo"],

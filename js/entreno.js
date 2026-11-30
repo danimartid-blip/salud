@@ -118,28 +118,88 @@ function vistaEntreno() {
   ${D.equipo.length ? `<h2>Tu equipo</h2><div class="card"><ul class="ent-hist">${D.equipo.map((q) => `<li><span><strong>${esc(q.item)}</strong>${q.nota ? ` · <small>${esc(q.nota)}</small>` : ""}</span><span>${esc(q.cantidad)}${num(q.peso_kg) ? ` × ${kg(q.peso_kg)}` : ""}</span></li>`).join("")}</ul></div>` : ""}`;
 }
 
+// ---------- Medidas ----------
+
+/** Un valor de Medidas como número, aunque en la planilla haya quedado como texto con coma. */
+const numMed = (v) => num(typeof v === "string" ? v.trim().replace(",", ".") : v);
+/** La pesa de casa puede estar anotada con nombres distintos (a mano, desde la
+ * app o por chat): todo lo que diga "casa" es la misma pesa. */
+const pesaDe = (m) => (/\bcasa\b/.test(norm(m?.fuente)) ? "casa" : norm(m?.fuente));
+const medidasOrdenadas = () => [...D.medidas].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+const unDecimal = (v) => v.toFixed(1).replace(".", ",");
+const fechaMed = (m) => {
+  const f = aFecha(m.fecha);
+  return f ? `${f.getUTCDate()} ${MESES[f.getUTCMonth()]}` : esc(m.fecha);
+};
+
+/** Última medición que tiene el dato `k`, con la anterior y la primera de la misma pesa. */
+function ultimaMedida(k) {
+  const con = medidasOrdenadas().filter((m) => numMed(m[k]) != null);
+  const ult = con[con.length - 1];
+  if (!ult) return null;
+  const mismas = con.filter((m) => pesaDe(m) === pesaDe(ult));
+  const previas = mismas.slice(0, -1);
+  return { m: ult, v: numMed(ult[k]), ant: previas[previas.length - 1] || null, prim: previas[0] || null };
+}
+
+/** Tarjeta de peso del Inicio: grasa, músculo y grasa visceral, cada una contra
+ * la medición anterior de la misma pesa. */
+const MEDIDAS_KPI = [
+  ["grasa_pct", "Grasa corporal", " %", false],
+  ["musculo_pct", "Músculo", " %", true],
+  ["visceral", "Grasa visceral", "", false],
+];
+function medidasKpi() {
+  const celdas = MEDIDAS_KPI.map(([k, txt, uni, mejorSube]) => {
+    const u = ultimaMedida(k);
+    if (!u) return null;
+    const dif = u.ant ? Math.round((u.v - numMed(u.ant[k])) * 10) / 10 : null;
+    const val = uni || !Number.isInteger(u.v) ? unDecimal(u.v) : String(u.v);
+    const tono = dif > 0 === mejorSube ? "ok" : "mal";
+    const cambio =
+      dif == null ? "" : dif === 0 ? `<span class="kpi-dif">igual</span>` : `<span class="kpi-dif ${tono}" aria-label="${dif > 0 ? "subió" : "bajó"} ${unDecimal(Math.abs(dif))}">${dif > 0 ? "↑" : "↓"}${unDecimal(Math.abs(dif))}</span>`;
+    return { fecha: String(u.m.fecha), html: `<span class="kpi-med"><small>${txt}</small><span><b>${val}${uni}</b> ${cambio}</span></span>` };
+  }).filter(Boolean);
+  return celdas.length ? `<span class="kpi-meds">${celdas.map((c) => c.html).join("")}</span>` : "";
+}
+
+/** Abre Entreno en "Tu cuerpo": en Nutrición o, si la ficha no la tiene, en Metas. */
+function irAMedidas() {
+  const nutri = hayNutricion();
+  if (nutri) subNutri = "entreno";
+  else subMetas = "entreno";
+  window.addEventListener("hashchange", () => $("tuCuerpo")?.scrollIntoView({ block: "start" }), { once: true });
+  location.hash = nutri ? "nutricion" : "metas";
+}
+
 function medidasResumen() {
-  const ms = [...D.medidas].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+  const ms = medidasOrdenadas();
   const ult = ms[ms.length - 1];
-  // Cada dato se compara con su primera medición en la misma pesa: dos pesas distintas no se comparan.
-  const mismas = ms.filter((m) => norm(m.fuente) === norm(ult?.fuente));
-  const prim = mismas[0];
+  // Cada dato muestra su última medición y el cambio desde la primera en la misma pesa.
   const dato = (k, txt, uni, mejorSube) => {
-    const v = num(ult?.[k]);
-    if (v == null) return "";
-    const base = mismas.find((m) => num(m[k]) != null);
-    const p = base && base !== ult ? num(base[k]) : null;
-    const dif = p != null ? v - p : null;
-    const bien = dif == null || dif === 0 ? "" : (dif > 0) === mejorSube ? "ok" : "mal";
-    return `<div class="ent-dato"><small>${txt}</small><b>${String(v).replace(".", ",")}${uni}</b>${dif ? `<span class="${bien}">${dif > 0 ? "+" : ""}${dif.toFixed(1).replace(".", ",")}${uni}</span>` : ""}</div>`;
+    const u = ultimaMedida(k);
+    if (!u) return "";
+    const dif = u.prim ? Math.round((u.v - numMed(u.prim[k])) * 10) / 10 : null;
+    const bien = !dif || mejorSube == null ? "" : dif > 0 === mejorSube ? "ok" : "mal";
+    return `<div class="ent-dato"><small>${txt}</small><b>${String(u.v).replace(".", ",")}${uni}</b>${dif ? `<span class="${bien}">${dif > 0 ? "+" : "−"}${unDecimal(Math.abs(dif))}${uni}</span>` : ""}</div>`;
   };
-  const f = ult ? aFecha(ult.fecha) : null;
-  return `<h2>Tu cuerpo</h2>
+  const datos = [
+    dato("peso_kg", "Peso", " kg", false), dato("grasa_pct", "Grasa corporal", " %", false), dato("musculo_pct", "Músculo", " %", true),
+    dato("visceral", "Grasa visceral", "", false), dato("agua_pct", "Agua", " %", null), dato("cintura_cm", "Cintura", " cm", false),
+  ].join("");
+  const fila = (m) => {
+    const v = (k, txt, uni) => (numMed(m[k]) != null ? `${txt} ${String(numMed(m[k])).replace(".", ",")}${uni}` : "");
+    const resto = [v("grasa_pct", "Grasa corporal", " %"), v("musculo_pct", "Músculo", " %"), v("visceral", "Grasa visceral", ""), v("agua_pct", "Agua", " %"), v("cintura_cm", "Cintura", " cm")].filter(Boolean);
+    return `<li><div><strong>${fechaMed(m)}</strong><b>${numMed(m.peso_kg) != null ? `${String(numMed(m.peso_kg)).replace(".", ",")} kg` : ""}</b></div>${resto.length ? `<p>${resto.join(" · ")}</p>` : ""}${m.fuente || m.nota ? `<small>${esc([m.fuente, m.nota].filter(Boolean).join(" · "))}</small>` : ""}</li>`;
+  };
+  return `<h2 id="tuCuerpo">Tu cuerpo</h2>
   <div class="card">
-    ${ult ? `<div class="ent-datos">${dato("peso_kg", "Peso", " kg", false)}${dato("musculo_pct", "Músculo", " %", true)}${dato("grasa_pct", "Grasa", " %", false)}${dato("cintura_cm", "Cintura", " cm", false)}</div>
-    <p class="resumen-nota">Última medición: ${f ? `${f.getUTCDate()} ${MESES[f.getUTCMonth()]}` : esc(ult.fecha)}${prim && prim !== ult ? ` · cambio desde ${esc(prim.fecha.split("-").reverse().join("-"))} en la misma pesa` : ""}. La meta es que el músculo suba o se mantenga mientras baja la grasa.</p>` : `<p class="vacio">Todavía no hay medidas.</p>`}
+    ${ult ? `<div class="ent-datos ent-cuerpo">${datos}</div>
+    <p class="resumen-nota">Última medición: ${fechaMed(ult)}. Cada dato es el último que se midió; el cambio es desde la primera vez en la misma pesa. La meta es que el músculo suba o se mantenga mientras baja la grasa.</p>` : `<p class="vacio">Todavía no hay medidas.</p>`}
     <button type="button" class="btn-primary diario-agregar" data-ent-medida>+ Anotar medidas de la pesa</button>
-  </div>`;
+    ${imcDe(D.perfil) != null ? `<button type="button" class="link-mas med-imc" data-kpi="peso-detalle">Ver IMC y meta de peso</button>` : ""}
+  </div>
+  ${ult ? `<h2>Historial de medidas</h2><div class="card"><ul class="med-hist">${[...ms].reverse().map(fila).join("")}</ul></div>` : ""}`;
 }
 
 function abrirInfo(i) {

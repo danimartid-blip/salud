@@ -146,6 +146,8 @@ function armar(crudo) {
     // Despensa es opcional: sin la pestaña (fichas de otros) la sub-pestaña no aparece.
     conDespensa: !!crudo.Despensa?.length,
     despensa: aObjetos(crudo.Despensa).filter((p) => p.id !== "" && p.alimento),
+    conCompras: !!crudo.Compras?.length,
+    compras: aObjetos(crudo.Compras).filter((c) => c.id !== "" && c.item),
     // Entreno (opcional): sin "Rutina" no aparece la sub-pestaña.
     rutina: aObjetos(crudo.Rutina).filter((r) => r.ejercicio && norm(r.activo) !== "no"),
     entrenos: aObjetos(crudo.Entrenos).filter((e) => e.ejercicio).map((c) => ({ ...c, fecha: c.fecha && typeof c.fecha === "number" ? ymd(aFecha(c.fecha)) : String(c.fecha) })),
@@ -638,10 +640,11 @@ function vistaInicio() {
   const e = edadExacta(p.nacimiento);
   const imc = imcDe(p);
   const peso = num(p.peso_kg), meta = num(p.meta_peso_kg);
+  const meds = medidasKpi();
 
   return `
   ${avisoFamilia()}
-  <div class="kpis">
+  <div class="kpis${meds && imc != null ? " con-medidas" : ""}">
     ${
       e
         ? `<button type="button" class="kpi" data-kpi="edad">
@@ -659,10 +662,11 @@ function vistaInicio() {
     </button>
     ${
       imc != null
-        ? `<button type="button" class="kpi" data-kpi="peso">
+        ? `<button type="button" class="kpi${meds ? " kpi-peso" : ""}" data-kpi="peso">
       <span class="kpi-rot">Peso</span>
       <span class="kpi-num">${fmt(peso)}<small> kg</small></span>
       <span class="kpi-sub">IMC ${fmt(Math.round(imc * 10) / 10)}${meta ? `<br>meta <strong>${fmt(meta)} kg</strong>` : ""}</span>
+      ${meds}
     </button>`
         : ""
     }
@@ -1137,7 +1141,7 @@ function init() {
     if (pen) return abrirPendiente(Number(pen.dataset.pendiente));
     if (ev.target.closest("[data-cerrar]")) cerrarHoja();
     const kpi = ev.target.closest("[data-kpi]");
-    if (kpi) return abrirKpi(kpi.dataset.kpi);
+    if (kpi) return kpi.dataset.kpi === "peso" && D.medidas.length && D.rutina.length ? irAMedidas() : abrirKpi(kpi.dataset.kpi);
     const ir = ev.target.closest("[data-ir-filtro]");
     if (ir) {
       filtroInd = ir.dataset.irFiltro;

@@ -1,12 +1,12 @@
 // Pestaña Nutrición: el día completo, en sub-secciones
 //   Hoy (aquí: todas las metas del día, porciones y lo que falta; el velocímetro está en Inicio, velo.js) · Diario (diario.js)
-//   · Entreno (entreno.js) · Despensa (despensa.js) · Pauta (pauta.js).
+//   · Entreno (entreno.js) · Despensa (despensa.js) · Lista del súper (compras.js) · Pauta (pauta.js).
 // En las fichas con Nutrición no hay pestaña Metas: todo vive aquí. Las fichas sin
 // Nutrición siguen viendo Metas (metas.js) como siempre.
 //
 // Se carga antes de app.js y usa sus helpers recién al ejecutarse.
 
-let subNutri = "hoy"; // hoy | diario | entreno | despensa | pauta
+let subNutri = "hoy"; // hoy | diario | entreno | despensa | compras | pauta
 
 const hayNutricion = () => D.alimentos.length > 0 || D.pauta.length > 0 || D.conDespensa;
 
@@ -80,11 +80,12 @@ function vistaNutricion() {
     ...(D.alimentos.length ? [["hoy", "Hoy", Math.round(suma(delDia(ymd(hoyUTC())), "kcal"))], ["diario", "Diario", delDia(ymd(hoyUTC())).length]] : []),
     ...(D.rutina.length ? [["entreno", "Entreno", `${sesionesSemana()}/${num(D.perfil.meta_entrenos_semana) || 2}`]] : []),
     ...(D.conDespensa ? [["despensa", "Despensa", D.despensa.length]] : []),
+    ...(D.conCompras ? [["compras", "Lista del súper", pendientesSuper().length]] : []),
     ...(D.pauta.length ? [["pauta", "Pauta", deSeccion("comida").length]] : []),
   ];
   if (!secciones.length) return `<div class="card"><p class="vacio">Todavía no hay datos de alimentación.</p></div>`;
   if (!secciones.some(([id]) => id === subNutri)) subNutri = secciones[0][0];
-  const vista = { hoy: vistaHoy, diario: vistaDiario, entreno: vistaEntreno, despensa: vistaDespensa, pauta: vistaPauta }[subNutri];
+  const vista = { hoy: vistaHoy, diario: vistaDiario, entreno: vistaEntreno, despensa: vistaDespensa, compras: vistaCompras, pauta: vistaPauta }[subNutri];
   return subPestanas(secciones, subNutri, "data-sub-nutri") + vista();
 }
 
