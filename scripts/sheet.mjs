@@ -31,7 +31,7 @@ export const ESQUEMA = {
   // Zonas del cuerpo de la pantalla de inicio. `zona` es una clave fija que la app
   // sabe ubicar (cerebro, ojos, oidos, tiroides, pulmones, corazon, higado, rinones, sangre,
   // digestivo, ingle, huesos); cualquier otra se muestra como etiqueta bajo la figura.
-  Cuerpo: ["zona", "titulo", "nivel", "resumen", "que_sigue", "grupos"],
+  Cuerpo: ["zona", "titulo", "nivel", "resumen", "que_sigue", "grupos", "etiqueta"],
   Habitos: ["nombre", "icono", "nivel", "resumen", "meta", "detalle"],
   // Metas diarias. `id` es la clave corta que queda escrita en Registro: no cambiarla
   // después, o se pierde el historial de esa meta. meta_semanal = días por semana (1 a 7).

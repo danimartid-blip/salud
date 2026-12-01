@@ -441,6 +441,8 @@ function tarjetaMedicamento(m) {
 const NIVEL_TXT = { ok: "Bien", atencion: "En seguimiento", alerta: "Prioritario", info: "Para saber" };
 const HABITO_TXT = { ok: "Bien", atencion: "Por mejorar", alerta: "Urgente", info: "Por confirmar" };
 const nivelDe = (x) => (ESTADOS[norm(x)] ? ESTADOS[norm(x)].cls : "info");
+/** Lo que se lee bajo una zona: su `etiqueta` (opcional) o el texto del nivel. El color es siempre el del nivel. */
+const textoZona = (z) => String(z.etiqueta ?? "").trim() || NIVEL_TXT[nivelDe(z.nivel)];
 
 /** Edad exacta en años, meses y días, y cuánto falta para el próximo cumpleaños. */
 function edadExacta(nac) {
@@ -498,14 +500,14 @@ function cuerpo() {
       const xt = izq ? 80 : 280; // donde parte el texto
       const activo = cls === "atencion" || cls === "alerta";
       const r = activo ? 5.5 : 4;
-      return `<g class="zona zona-${cls}" data-zona="${esc(norm(z.zona))}" tabindex="0" role="button" aria-label="${esc(z.titulo)}: ${esc(NIVEL_TXT[cls])}">
+      return `<g class="zona zona-${cls}" data-zona="${esc(norm(z.zona))}" tabindex="0" role="button" aria-label="${esc(z.titulo)}: ${esc(textoZona(z))}">
         <path d="M${p.x} ${p.y} L${izq ? xl + 14 : xl - 14} ${p.ly} H${xl}" class="zona-guia"/>
         <path d="M${xl} ${p.ly - 4} v8" class="zona-tope"/>
         <circle cx="${p.x}" cy="${p.y}" r="${r + 2}" class="zona-pulso" style="animation-delay:${(i * 0.45).toFixed(2)}s"/>
         <circle cx="${p.x}" cy="${p.y}" r="${r + 4}" class="zona-aro"/>
         <circle cx="${p.x}" cy="${p.y}" r="${r}" class="zona-punto"/>
         <text x="${xt}" y="${p.ly - 1}" text-anchor="${izq ? "end" : "start"}" class="zona-nombre">${esc(z.titulo)}</text>
-        <text x="${xt}" y="${p.ly + 11}" text-anchor="${izq ? "end" : "start"}" class="zona-estado">${esc(NIVEL_TXT[cls])}</text>
+        <text x="${xt}" y="${p.ly + 11}" text-anchor="${izq ? "end" : "start"}" class="zona-estado">${esc(textoZona(z))}</text>
         <rect x="${izq ? 0 : xl - 16}" y="${p.ly - 14}" width="${izq ? xl + 16 : 360 - xl + 16}" height="30" fill="transparent"/>
         <circle cx="${p.x}" cy="${p.y}" r="16" fill="transparent"/>
       </g>`;
@@ -573,7 +575,7 @@ function cuerpo() {
         ? `<div class="escaner-chips">${sueltas
             .map((z) => {
               const cls = nivelDe(z.nivel);
-              return `<button type="button" class="escaner-chip zona-${cls}" data-zona="${esc(norm(z.zona))}"><i></i>${esc(z.titulo)} · ${esc(NIVEL_TXT[cls])}</button>`;
+              return `<button type="button" class="escaner-chip zona-${cls}" data-zona="${esc(norm(z.zona))}"><i></i>${esc(z.titulo)} · ${esc(textoZona(z))}</button>`;
             })
             .join("")}</div>`
         : ""
@@ -730,7 +732,7 @@ function abrirZona(clave) {
   mostrarHoja(`
     <p class="det-grupo">Zona</p>
     <h2 id="hojaTitulo">${esc(z.titulo)}</h2>
-    <div class="det-valor">${pill(cls, NIVEL_TXT[cls])}</div>
+    <div class="det-valor">${pill(cls, textoZona(z))}</div>
     ${bloqueDet("En resumen", z.resumen, "det-lectura")}
     ${bloqueDet("Qué sigue", z.que_sigue)}
     ${inds.length ? `<h4 class="det-h">Indicadores de esta zona</h4><div class="lista lista-hoja">${inds.map(filaIndicador).join("")}</div>` : ""}`);
