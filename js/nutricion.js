@@ -69,7 +69,7 @@ function vistaHoy() {
 
   return `
   <div class="hoy-linea"><b>${kcal.toLocaleString("es-CL")}</b> kcal${metaK ? ` de ${metaK.toLocaleString("es-CL")}` : ""} · ${prot} g de proteína <a href="#inicio">ver velocímetro</a></div>
-  <button type="button" class="btn-primary diario-agregar" data-diario-agregar>+ Agregar lo que comí</button>
+  ${botonesAgregar()}
   ${metasDeHoy(hoyK)}
   ${barras ? `<h2>Porciones de la pauta</h2><div class="card porciones">${barras}</div>` : ""}
   ${alternativas ? `<h2>Lo que te falta hoy</h2><div class="card"><ul class="alternativas">${alternativas}</ul></div>` : ""}`;
@@ -98,7 +98,7 @@ document.addEventListener("click", (ev) => {
     return;
   }
   // "+ Agregar" desde Hoy anota en hoy, aunque el Diario esté mirando otro día.
-  if (subNutri === "hoy" && ev.target.closest("[data-diario-agregar]")) diarioDia = ymd(hoyUTC());
+  if (subNutri === "hoy" && ev.target.closest("[data-diario-agregar], [data-foto-plato]")) diarioDia = ymd(hoyUTC());
   const nm = ev.target.closest("[data-nutri-meta]");
   if (nm) {
     metasDia = ymd(hoyUTC()); // las metas de Hoy siempre son de hoy

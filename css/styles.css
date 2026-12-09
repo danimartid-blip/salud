@@ -860,3 +860,27 @@ button.super-nombre { border: 0; background: transparent; padding: 6px 0; font: 
 .super-res small { font-size: 12px; color: var(--tinta-3); }
 .super-uni { align-self: center; font-weight: 600; color: var(--tinta-2); }
 .super-solo { border: 0; background: transparent; color: var(--azul); font: inherit; font-weight: 600; padding: 10px; cursor: pointer; }
+
+/* Foto del plato (foto.js) */
+.diario-botones { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 4px 0 6px; }
+.diario-botones .diario-agregar { margin: 0; }
+.diario-botones.solo { grid-template-columns: 1fr; }
+.diario-foto { background: var(--card); color: var(--azul); border: 1.5px solid var(--azul); border-radius: 14px; padding: 0 16px; font-weight: 700; cursor: pointer; font-size: 15px; }
+.foto-cargando { display: grid; justify-items: center; gap: 12px; padding: 28px 8px; text-align: center; color: var(--tinta-2); }
+.foto-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #dfe6f3; border-top-color: var(--azul); animation: foto-gira 0.9s linear infinite; }
+@keyframes foto-gira { to { transform: rotate(360deg); } }
+.foto-error { color: var(--tinta-2); margin: 6px 0 14px; }
+.foto-prev { width: 100%; max-height: 210px; object-fit: cover; border-radius: 14px; margin: 4px 0 8px; display: block; }
+.foto-coment { font-size: 13px; color: var(--tinta-2); margin: 0 2px 8px; }
+.foto-lista { list-style: none; padding: 0; margin: 10px 0 4px; display: grid; gap: 8px; }
+.foto-item { display: grid; grid-template-columns: 30px 1fr auto; grid-template-areas: "chk nom kcal" "chk cant cant"; gap: 6px 10px; align-items: center; background: var(--card); border-radius: 14px; padding: 10px 12px; box-shadow: 0 1px 3px rgba(20, 40, 80, 0.08); }
+.foto-item.fuera { opacity: 0.45; }
+.foto-check { grid-area: chk; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--azul); background: var(--card); color: #fff; font-weight: 800; cursor: pointer; padding: 0; }
+.foto-item:not(.fuera) .foto-check { background: var(--azul); }
+.foto-nom { grid-area: nom; display: grid; min-width: 0; }
+.foto-nom small { color: var(--tinta-2); font-size: 12px; }
+.foto-kcal { grid-area: kcal; font-weight: 700; font-size: 15px; }
+.foto-kcal::after { content: " kcal"; font-weight: 400; font-size: 12px; color: var(--tinta-2); }
+.foto-cant { grid-area: cant; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.foto-cant button { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--borde); background: var(--fondo, #f4f6fb); font-size: 18px; cursor: pointer; padding: 0; }
+.foto-nota { font-size: 12px; color: var(--tinta-2); margin: 2px 2px 12px; }

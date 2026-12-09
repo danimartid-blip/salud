@@ -47,6 +47,8 @@ window.APP_CONFIG = {
   // Todo lo demás lo actualiza la skill.
   SCOPES: "https://www.googleapis.com/auth/spreadsheets",
   TABS: ["Perfil", "Resultados", "Indicadores", "Examenes", "Diagnosticos", "Medicamentos", "Agenda", "Preguntas", "Bitacora", "Cuerpo", "Habitos", "Metas", "Registro", "Conclusiones", "Familia", "Pauta", "Alimentos", "Comidas"],
+  // Puente de la foto del plato (scripts/foto-ia.gs). Vacío = sin botón 📷.
+  FOTO_IA_URL: "",
   // Se leen aparte y pueden faltar en la planilla sin romper la carga.
   TABS_OPCIONALES: ["Despensa", "Compras", "Rutina", "Entrenos", "Medidas", "Equipo"],
 };

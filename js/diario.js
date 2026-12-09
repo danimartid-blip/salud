@@ -75,6 +75,12 @@ function totalesDia(k) {
   return { filas, kcal: Math.round(suma(filas, "kcal")), prot: Math.round(suma(filas, "proteina_g")), usadas };
 }
 
+/** "+ Agregar lo que comí" y, si está configurado el puente, "📷 Foto". Lo usan Hoy y el Diario. */
+const botonesAgregar = () => `<div class="diario-botones${window.APP_CONFIG.FOTO_IA_URL ? "" : " solo"}">
+    <button type="button" class="btn-primary diario-agregar" data-diario-agregar>+ Agregar lo que comí</button>
+    ${window.APP_CONFIG.FOTO_IA_URL ? `<button type="button" class="diario-foto" data-foto-plato aria-label="Foto del plato">📷 Foto</button>` : ""}
+  </div>`;
+
 function vistaDiario() {
   const hoyK = ymd(hoyUTC());
   if (!diarioDia) diarioDia = hoyK;
@@ -97,7 +103,7 @@ function vistaDiario() {
   return `
   <div class="dias diario-dias">${dias.join("")}</div>
   <p class="diario-resumen"><b>${kcal.toLocaleString("es-CL")}</b> kcal${metaK ? ` de ${metaK.toLocaleString("es-CL")}` : ""} · ${prot} g de proteína</p>
-  <button type="button" class="btn-primary diario-agregar" data-diario-agregar>+ Agregar lo que comí</button>
+  ${botonesAgregar()}
   <h2>${k === hoyK ? "Hoy comiste" : "Ese día comiste"}</h2>
   ${
     [...porComida]
@@ -170,28 +176,36 @@ function abrirAlta() {
 const comidaElegida = () => document.querySelector("[data-alta-comida].activo")?.dataset.altaComida || comidaPorHora();
 
 function guardarComida(fila) {
+  guardarComidas([fila], comidaElegida());
+}
+
+/** Anota varias filas de una vez (una comida a mano o todo un plato de la foto). */
+function guardarComidas(filas, comida) {
   const k = diarioDia || ymd(hoyUTC());
   const ahora = new Date();
-  const f = {
+  const hora = `${ahora.getHours()}:${String(ahora.getMinutes()).padStart(2, "0")}`;
+  const nuevas = filas.map((fila) => ({
     id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
     fecha: k,
-    hora: `${ahora.getHours()}:${String(ahora.getMinutes()).padStart(2, "0")}`,
-    comida: comidaElegida(),
+    hora,
+    comida,
     ...fila,
-  };
-  D.comidas.push(f);
+  }));
+  D.comidas.push(...nuevas);
   cerrarHoja();
   pintar();
-  showToast(`Anotado: ${Math.round(num(f.kcal) || 0)} kcal`);
+  showToast(`Anotado: ${Math.round(suma(nuevas, "kcal"))} kcal`);
   const orden = ["id", "fecha", "hora", "comida", "alimento", "grupo", "porciones", "kcal", "proteina_g", "nota", "rompe"];
-  colaComidas = colaComidas
-    .then(() => window.SheetsApi?.appendRow && window.SheetsApi.appendRow("Comidas!A1", orden.map((c) => f[c] ?? "")))
-    .catch((err) => {
-      console.error(err);
-      D.comidas = D.comidas.filter((x) => x !== f);
-      pintar();
-      showToast("No se pudo guardar. Revisa tu conexión y vuelve a intentar.");
-    });
+  for (const f of nuevas) {
+    colaComidas = colaComidas
+      .then(() => window.SheetsApi?.appendRow && window.SheetsApi.appendRow("Comidas!A1", orden.map((c) => f[c] ?? "")))
+      .catch((err) => {
+        console.error(err);
+        D.comidas = D.comidas.filter((x) => x !== f);
+        pintar();
+        showToast("No se pudo guardar. Revisa tu conexión y vuelve a intentar.");
+      });
+  }
 }
 
 /** Borra la fila buscándola por id en el momento de escribir (la deja en blanco). */
