@@ -113,10 +113,32 @@ function textoResto(x, metaK) {
     : `<span class="velo-pill mal">${x.k === ymd(hoyUTC()) ? "Te pasaste por" : "Pasado por"} <b>${(-r).toLocaleString("es-CL")}</b> kcal</span>`;
 }
 
-/** Promedio de los 7 días que terminan en el día elegido (solo días con algo anotado). */
-function promedio7(dias, i) {
-  const ds = dias.slice(Math.max(0, i - 6), i + 1).filter((x) => x.con);
+/** Promedio de los 5 días que terminan en el día elegido (solo días con algo anotado). */
+const DIAS_PROM = 5;
+function promedio5(dias, i) {
+  const ds = dias.slice(Math.max(0, i - DIAS_PROM + 1), i + 1).filter((x) => x.con);
   return ds.length ? Math.round(ds.reduce((s, x) => s + x.kcal, 0) / ds.length) : null;
+}
+
+/** "prom. 5 días 1.452 / 1.450", en verde si está en la meta o bajo ella. */
+function textoProm(dias, i, metaK) {
+  const p = promedio5(dias, i);
+  if (p == null) return "";
+  return `<span class="${p > metaK ? "prom-mal" : "prom-ok"}">prom. ${DIAS_PROM} días <b>${p.toLocaleString("es-CL")}</b> / ${metaK.toLocaleString("es-CL")}</span>`;
+}
+
+/** Solo hoy: cuánto puedes comer hoy para que el promedio de 5 días quede en la meta.
+ * Cuenta los 4 días anteriores que tienen algo anotado. */
+function textoPromHoy(dias, i, metaK) {
+  const x = dias[i];
+  if (!x || x.k !== ymd(hoyUTC())) return "";
+  const prev = dias.slice(Math.max(0, i - DIAS_PROM + 1), i).filter((y) => y.con);
+  if (!prev.length) return "";
+  const tope = metaK * (prev.length + 1) - prev.reduce((s, y) => s + y.kcal, 0);
+  const r = tope - x.kcal;
+  return r >= 0
+    ? `<span class="velo-pill prom">Para tu promedio de ${DIAS_PROM} días: hoy hasta <b>${Math.max(0, tope).toLocaleString("es-CL")}</b> kcal (te quedan <b>${r.toLocaleString("es-CL")}</b>)</span>`
+    : `<span class="velo-pill prom mal">Tu promedio de ${DIAS_PROM} días se pasa por <b>${(-r).toLocaleString("es-CL")}</b> kcal</span>`;
 }
 
 /** Tarjeta del Inicio: perilla + velocímetro. */
@@ -126,7 +148,6 @@ function veloInicio() {
   const dias = veloDias();
   if (veloIdx == null || veloIdx > ultimoDia(dias)) veloIdx = ultimoDia(dias);
   const x = dias[veloIdx];
-  const prom = promedio7(dias, veloIdx);
   const max = veloMax(metaK);
   const franjas = dias
     .map(
@@ -138,14 +159,14 @@ function veloInicio() {
   return `<section class="velo-card velo-inicio" aria-label="Calorías por día">
     <div class="velo-cab">
       <div><span class="velo-kicker">Calorías</span><strong id="veloDia">${esc(nombreDia(x))}</strong></div>
-      <span class="velo-prom" id="veloProm">${prom != null ? `prom. 7 días <b>${prom.toLocaleString("es-CL")}</b>` : ""}</span>
+      <span class="velo-prom" id="veloProm">${textoProm(dias, veloIdx, metaK)}</span>
     </div>
     <div class="perilla" id="perilla" role="slider" tabindex="0" aria-label="Elegir día" aria-valuemin="0" aria-valuemax="${ultimoDia(dias)}" aria-valuenow="${veloIdx}" aria-valuetext="${esc(nombreDia(x))}">
       <div class="pq-tambor">${franjas}</div>
       <div class="pq-visor" aria-hidden="true"></div>
     </div>
     <button type="button" class="velo-toque" data-velo-dia aria-label="Ver lo que comí ese día">${velocimetro(x.kcal, metaK)}</button>
-    <div class="velo-pie" id="veloPie">${textoResto(x, metaK)}</div>
+    <div class="velo-pie" id="veloPie">${textoResto(x, metaK)}${textoPromHoy(dias, veloIdx, metaK)}</div>
     ${tanque(x.prot)}
   </section>`;
 }
@@ -296,14 +317,13 @@ function montarPerilla() {
     },
     alCambiar: (i) => {
       $("veloDia").textContent = nombreDia(dias[i]);
-      const p = promedio7(dias, i);
-      $("veloProm").innerHTML = p != null ? `prom. 7 días <b>${p.toLocaleString("es-CL")}</b>` : "";
+      $("veloProm").innerHTML = textoProm(dias, i, metaK);
       per.setAttribute("aria-valuenow", i);
       per.setAttribute("aria-valuetext", nombreDia(dias[i]));
     },
     alSoltar: (i) => {
       veloIdx = i;
-      $("veloPie").innerHTML = textoResto(dias[i], metaK);
+      $("veloPie").innerHTML = textoResto(dias[i], metaK) + textoPromHoy(dias, i, metaK);
       svg.setAttribute("aria-label", `${dias[i].kcal} de ${metaK} kilocalorías`);
     },
   });
