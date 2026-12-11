@@ -1,0 +1,12 @@
+{
+  "name": "danimartid-entreno",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "icons": "node scripts/gen-icons.mjs",
+    "test": "node scripts/probar-logica.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
+  }
+}
