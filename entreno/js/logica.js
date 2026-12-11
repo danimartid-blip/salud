@@ -198,10 +198,11 @@
     return { tipo: "mantener", texto: `Mantén ${sinPeso ? "el ejercicio" : fmtKg(pesoBase)} y busca sumar repeticiones.` };
   }
 
-  /** Clases de Camila para un día de video: una de cuerpo completo que quepa en
-   * el tiempo y, si sobran 10 minutos o más, una corta de complemento. Prefiere
-   * las que no ha hecho o hizo hace más tiempo. Las marcadas con "hernia" en la
-   * nota no se recomiendan solas (se ven igual en el catálogo). */
+  /** Clases de Camila para un día de video: una principal (cuerpo completo o
+   * piernas) que quepa en el tiempo y, si sobran 10 minutos o más, una corta de
+   * otro tipo. Prefiere las que no ha hecho o hizo hace más tiempo. Las que
+   * tienen "hernia" u "hombro" en la nota (abdominales clásicos o peso sobre la
+   * cabeza) no se recomiendan solas; se ven igual en el catálogo. */
   function recomendarVideos(videos, sesiones, minutos) {
     const m = num(minutos) || 30;
     const ultimaVez = (v) => {
@@ -212,13 +213,14 @@
         .pop();
       return f || String(v.hecho || "") || "";
     };
-    const aptos = videos.filter((v) => v.url && num(v.duracion_min) && !/hernia/i.test(v.nota || ""));
-    const orden = (a, b) => ultimaVez(a).localeCompare(ultimaVez(b)) || num(b.duracion_min) - num(a.duracion_min);
-    const principal = aptos.filter((v) => norm(v.tipo) === "cuerpo completo" && num(v.duracion_min) <= m).sort(orden)[0];
+    const aptos = videos.filter((v) => v.url && num(v.duracion_min) && !/hernia|hombro/i.test(v.nota || ""));
+    const pref = (v) => (norm(v.tipo) === "cuerpo completo" ? 0 : 1);
+    const orden = (a, b) => ultimaVez(a).localeCompare(ultimaVez(b)) || pref(a) - pref(b) || num(b.duracion_min) - num(a.duracion_min);
+    const principal = aptos.filter((v) => ["cuerpo completo", "tren inferior"].includes(norm(v.tipo)) && num(v.duracion_min) <= m).sort(orden)[0];
     if (!principal) return [];
     const out = [principal];
     let resto = m - num(principal.duracion_min);
-    const extras = aptos.filter((v) => v !== principal && norm(v.tipo) !== "cuerpo completo").sort(orden);
+    const extras = aptos.filter((v) => v !== principal && norm(v.tipo) !== norm(principal.tipo) && norm(v.tipo) !== "cuerpo completo").sort(orden);
     for (const v of extras) {
       if (resto < 10) break;
       if (num(v.duracion_min) <= resto && !out.some((o) => norm(o.tipo) === norm(v.tipo))) {

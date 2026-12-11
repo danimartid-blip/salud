@@ -225,7 +225,7 @@ function vistaInicio() {
     const rec = L.recomendarVideos(D.videos, D.sesiones, D.perfil.minutos_sesion);
     hoyHtml = `<div class="card hoy hoy-video"><div class="hoy-kicker">Hoy te toca</div><h3>Clase de Camila Ramón</h3>
       ${rec.length ? `<p>${rec.map((v) => `<strong>${esc(v.titulo)}</strong> (${esc(v.duracion_min)} min)`).join(" + ")}</p>
-      <div class="fila-btn"><a class="btn-sec" href="${esc(rec[0].url)}" target="_blank" rel="noopener">Abrir clase</a>
+      <div class="fila-btn"><a class="btn-sec" href="${esc(rec[0].url)}" target="_blank" rel="noopener">Abrir en Spotify</a>
       <button class="btn-primary" data-accion="video" data-vid="${esc(rec[0].id)}">Marcar hecha</button></div>
       <a class="link-mas" href="#videos">Ver otras clases</a>` : `<p>Elige una clase y anótala.</p><button class="btn-primary" data-accion="video">Anotar video</button>`}</div>`;
   } else {
@@ -319,7 +319,7 @@ function vistaBiblioteca() {
 // ---------- Videos de Camila ----------
 
 let filtroVideo = "todos";
-const TIPOS_VIDEO = ["todos", "cuerpo completo", "tren superior", "core", "cardio"];
+const TIPOS_VIDEO = ["todos", "cuerpo completo", "tren inferior", "tren superior", "core"];
 
 function tarjetaVideo(v, opts = {}) {
   const hecho = ultimaVezVideo(v);
@@ -329,7 +329,7 @@ function tarjetaVideo(v, opts = {}) {
       ${hecho ? `<small class="ult">Hecha el ${esc(fechaCorta(hecho))}</small>` : ""}</div></div>
     ${v.nota ? `<p class="sub">${esc(v.nota)}</p>` : ""}
     ${String(v.verificado).toLowerCase().startsWith("si") ? "" : `<p class="sub">Datos por confirmar.</p>`}
-    <div class="fila-btn"><a class="btn-sec" href="${esc(v.url)}" target="_blank" rel="noopener">Abrir clase</a>
+    <div class="fila-btn"><a class="btn-sec" href="${esc(v.url)}" target="_blank" rel="noopener">Abrir en Spotify</a>
     <button class="btn-primary" data-accion="video" data-vid="${esc(v.id)}">${opts.textoHecho || "Marcar hecha"}</button></div></div>`;
 }
 
@@ -347,7 +347,7 @@ function vistaVideos() {
   return `
     <h2>Para tu próximo día de video</h2>
     ${rec.length ? rec.map((v) => tarjetaVideo(v)).join("") : `<div class="card"><p class="vacio">No hay clases en el catálogo.</p></div>`}
-    <p class="sub nota-peloton">Las clases son de Camila Ramón en Peloton: se abren en su app y necesitan membresía. Solo las enlazo. Las de core no las recomiendo solas por la hernia: si las haces, salta los abdominales clásicos.</p>
+    <p class="sub nota-peloton">Son las clases en español de Camila Ramón (Peloton) en Spotify: se abren en tu app de Spotify. Solo las enlazo. No te recomiendo solas las que tienen peso sobre la cabeza (hombro) ni las de core con abdominales clásicos (hernia); si las haces, sigue la nota de cada una.</p>
     <h2>Catálogo <span class="cuenta">${D.videos.length}</span></h2>
     <div class="filtros">${TIPOS_VIDEO.map((t) => `<button class="filtro${filtroVideo === t ? " activo" : ""}" data-accion="filtro-video" data-t="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div>
     ${lista.map((v) => tarjetaVideo(v)).join("") || `<div class="card"><p class="vacio">Nada con ese filtro.</p></div>`}
