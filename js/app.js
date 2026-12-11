@@ -626,12 +626,25 @@ const iconoHabito = (k) =>
   `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONOS_HABITO[norm(k)] || `<circle cx="12" cy="12" r="8"/>`}</svg>`;
 
 /** El escáner y el velocímetro van en un solo panel azul, sin corte entre ellos.
- * Los pendientes ya no van en el Inicio: viven en Plan. */
+ * Los pendientes viven en Plan; en el Inicio solo va "Para hoy" (paraHoy). */
 function panelVivo() {
   const escaner = D.cuerpo.length ? cuerpo() : "";
   const velo = hayNutricion() ? veloInicio() : "";
   if (!escaner || !velo) return escaner || velo;
   return `<div class="panel-vivo">${escaner}<div class="panel-corte" aria-hidden="true"></div>${velo}</div>`;
+}
+
+/** Lo de la Agenda con fecha de hoy, arriba del Inicio. El resto de los
+ * pendientes sigue viviendo en Plan; aquí solo lo que toca hoy, para que un
+ * recordatorio del día (ej. una cápsula) se vea apenas se abre la app. */
+function paraHoy() {
+  const hoy = D.agenda.filter((a) => norm(a.estado) !== "hecho" && a._fecha && diasHasta(a._fecha) === 0);
+  if (!hoy.length) return "";
+  return `<div class="card para-hoy">
+    <h3>Para hoy</h3>
+    <ul class="agenda">${hoy.map(itemAgenda).join("")}</ul>
+    <a class="link-mas" href="#plan">Ver todos los pendientes</a>
+  </div>`;
 }
 
 function vistaInicio() {
@@ -646,6 +659,7 @@ function vistaInicio() {
 
   return `
   ${avisoFamilia()}
+  ${paraHoy()}
   <div class="kpis${meds && imc != null ? " con-medidas" : ""}">
     ${
       e
